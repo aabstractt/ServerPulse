@@ -1,0 +1,33 @@
+package it.bitrule.serverpulse.strategy;
+
+import it.bitrule.serverpulse.component.ServerInfo;
+import it.bitrule.serverpulse.manager.ServerManager;
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.Setter;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Supplier;
+
+public final class PlayersCountStrategy {
+
+    @Getter private final static @NonNull PlayersCountStrategy instance = new PlayersCountStrategy();
+
+    @Setter private @Nullable Supplier<Integer> countSupplier = null;
+
+    public void execute() {
+        if (this.countSupplier == null) {
+            throw new IllegalStateException("The count supplier is not set");
+        }
+
+        final ServerInfo currentServerInfo = ServerManager.getInstance().current();
+
+        final int previousCount = currentServerInfo.getPlayersCount();
+        final int newCount = this.countSupplier.get();
+
+        if (previousCount == newCount) return;
+
+        // TODO: Emit the message to the nats system
+        // but i need implement protobuf and my nats messaging system
+    }
+}

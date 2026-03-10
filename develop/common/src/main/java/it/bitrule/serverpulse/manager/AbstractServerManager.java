@@ -9,12 +9,12 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public abstract class ServerManagerImpl implements ServerManager {
+public abstract class AbstractServerManager implements ServerManager {
 
-    private static @Nullable ServerManagerImpl instance = null;
+    private static @Nullable AbstractServerManager instance = null;
 
-    public static void setInstance(final @NonNull ServerManagerImpl instance) {
-        ServerManagerImpl.instance = instance;
+    public static void setInstance(final @NonNull AbstractServerManager instance) {
+        AbstractServerManager.instance = instance;
     }
 
     public static @NonNull ServerManager getInstance() {

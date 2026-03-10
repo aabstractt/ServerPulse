@@ -1,7 +1,7 @@
 package it.bitrule.serverpulse.listener;
 
 import it.bitrule.serverpulse.manager.ServerManager;
-import it.bitrule.serverpulse.manager.ServerManagerImpl;
+import it.bitrule.serverpulse.manager.AbstractServerManager;
 import lombok.NonNull;
 
 public final class ServerHeartbeatIncomingMessageListener {
@@ -12,7 +12,7 @@ public final class ServerHeartbeatIncomingMessageListener {
             final boolean whitelisted,
             final long timestamp
     ) {
-        ((ServerManagerImpl) ServerManager.getInstance()).onHeartbeat(
+        ((AbstractServerManager) ServerManager.getInstance()).onHeartbeat(
                 origin,
                 group,
                 whitelisted,

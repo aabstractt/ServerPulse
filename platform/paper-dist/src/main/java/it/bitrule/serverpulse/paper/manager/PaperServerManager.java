@@ -1,13 +1,13 @@
 package it.bitrule.serverpulse.paper.manager;
 
 import it.bitrule.serverpulse.component.ServerInfoImpl;
-import it.bitrule.serverpulse.manager.ServerManagerImpl;
+import it.bitrule.serverpulse.manager.AbstractServerManager;
 import it.bitrule.serverpulse.paper.ServerPulse;
 import lombok.NonNull;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 
-public final class PaperServerManager extends ServerManagerImpl {
+public final class PaperServerManager extends AbstractServerManager {
 
     public PaperServerManager(final @NonNull ServerPulse owner) {
         final ConfigurationSection serverSection = owner.getConfig().getConfigurationSection("server");

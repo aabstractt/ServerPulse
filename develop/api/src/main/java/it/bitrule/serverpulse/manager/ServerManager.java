@@ -31,6 +31,6 @@ public interface ServerManager {
     @NonNull Collection<ServerInfo> values();
 
     static @NonNull ServerManager getInstance() {
-        throw new IllegalStateException("The instance of the ServerManager is not set");
+        return null;
     }
 }

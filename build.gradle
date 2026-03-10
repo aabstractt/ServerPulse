@@ -9,6 +9,7 @@ plugins {
 
 allprojects {
     apply plugin: "java"
+    apply plugin: "java-library"
     apply plugin: ASpotlessPlugin
     apply plugin: PublishPlugin
     apply plugin: CommonPlugin
