@@ -4,6 +4,7 @@ import it.bitrule.serverpulse.component.ServerInfo;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -34,6 +35,14 @@ public abstract class ServerManager {
         return this.current;
     }
 
+    public @NonNull String currentId() {
+        if (this.current == null) {
+            throw new IllegalStateException("The current server is not set");
+        }
+
+        return this.current.getName();
+    }
+
     /**
      * Finds the server associated with the given id
      * @param id the id of the server
@@ -41,6 +50,10 @@ public abstract class ServerManager {
      */
     public @Nullable ServerInfo findById(final @NonNull String id) {
         return this.entries.get(id);
+    }
+
+    public @NonNull Collection<ServerInfo> values() {
+        return this.entries.values();
     }
 
     protected void doTick(
