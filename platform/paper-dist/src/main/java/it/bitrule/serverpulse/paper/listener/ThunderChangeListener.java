@@ -14,6 +14,6 @@ public final class ThunderChangeListener implements Listener {
 
     @EventHandler
     public void onThunderChangeEvent(final @NonNull ThunderChangeEvent ev) {
-        this.weatherChangeStrategy.execute();
+        this.weatherChangeStrategy.execute(null);
     }
 }

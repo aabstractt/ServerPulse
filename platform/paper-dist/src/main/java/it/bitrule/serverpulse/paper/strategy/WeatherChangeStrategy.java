@@ -1,5 +1,6 @@
 package it.bitrule.serverpulse.paper.strategy;
 
+import it.bitrule.serverpulse.manager.ServerManager;
 import it.bitrule.serverpulse.nats.NatsClient;
 import it.bitrule.serverpulse.paper.listener.nats.WorldTickIncomingMessageListener;
 import it.bitrule.serverpulse.paper.proto.WorldInfo;
@@ -8,6 +9,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BooleanSupplier;
 
@@ -19,7 +21,7 @@ public final class WeatherChangeStrategy {
      */
     private final @NonNull BooleanSupplier isWeatherOrigin;
 
-    public void execute() {
+    public void execute(final @Nullable String subject) {
         if (!this.isWeatherOrigin.getAsBoolean()) return;
 
         final WorldTickBody.Builder builder = WorldTickBody.newBuilder();
@@ -33,7 +35,7 @@ public final class WeatherChangeStrategy {
             );
         }
 
-        NatsClient.dispatch(WorldTickIncomingMessageListener.TOPIC)
+        NatsClient.dispatch(subject != null ? subject : ServerManager.getInstance().current().getGroup())
                 .topic(WorldTickIncomingMessageListener.TOPIC)
                 .body(builder)
                 .publish();

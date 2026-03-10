@@ -6,14 +6,21 @@ import it.bitrule.serverpulse.nats.IncomingMessageListener;
 import it.bitrule.serverpulse.paper.manager.PaperServerManager;
 import it.bitrule.serverpulse.paper.proto.WorldTickBody;
 import lombok.NonNull;
+import org.bukkit.Bukkit;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.Nullable;
 
 public final class WorldTickIncomingMessageListener extends IncomingMessageListener<WorldTickBody> {
 
     public final static @NonNull String TOPIC = "paper.world.tick";
 
-    public WorldTickIncomingMessageListener() {
+    private final @NonNull JavaPlugin owner;
+
+    public WorldTickIncomingMessageListener(
+            final @NonNull JavaPlugin owner
+    ) {
         super(WorldTickBody.parser(), WorldTickIncomingMessageListener.TOPIC);
+        this.owner = owner;
     }
 
     /**
@@ -25,7 +32,11 @@ public final class WorldTickIncomingMessageListener extends IncomingMessageListe
      */
     @Override
     public @Nullable Message onMessage(@NonNull String origin, @NonNull WorldTickBody msg) {
-        ((PaperServerManager) ServerManager.getInstance()).onWorldTick(origin, msg);
+        Bukkit.getGlobalRegionScheduler().run(
+                this.owner,
+                ignored -> ((PaperServerManager) ServerManager.getInstance()).onWorldTick(origin, msg)
+        );
+
         return null;
     }
 }

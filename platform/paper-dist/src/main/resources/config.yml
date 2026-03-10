@@ -1,0 +1,5 @@
+nats-address: "nats://localhost:4222"
+
+server:
+  id: "Lobby1"
+  group: "LOBBIES"

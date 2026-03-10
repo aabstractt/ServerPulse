@@ -2,9 +2,11 @@ package it.bitrule.serverpulse.manager;
 
 import it.bitrule.serverpulse.component.ServerInfo;
 import it.bitrule.serverpulse.component.ServerInfoImpl;
+import it.bitrule.serverpulse.listener.ServerHeartbeatIncomingMessageListener;
 import it.bitrule.serverpulse.listener.ServerTickIncomingMessageListener;
 import it.bitrule.serverpulse.listener.ServerWhitelistStateIncomingMessageListener;
 import it.bitrule.serverpulse.nats.NatsClient;
+import it.bitrule.serverpulse.proto.ServerHeartbeatBody;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -12,9 +14,9 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public abstract class AbstractServerManager implements ServerManager {
+public abstract class AbstractServerManager extends ServerManager {
 
-    private static @Nullable AbstractServerManager instance = null;
+    public final static @NonNull String EVERYONE_IDENTIFIER = "__serverpulse.everyone__";
 
     public static void setInstance(final @NonNull AbstractServerManager instance) {
         if (AbstractServerManager.instance != null) {
@@ -24,15 +26,24 @@ public abstract class AbstractServerManager implements ServerManager {
         AbstractServerManager.instance = instance;
 
         NatsClient.subscribe(new ServerWhitelistStateIncomingMessageListener());
+        NatsClient.subscribe(new ServerHeartbeatIncomingMessageListener());
         NatsClient.subscribe(new ServerTickIncomingMessageListener());
-    }
 
-    public static @NonNull ServerManager getInstance() {
-        if (instance == null) {
-            throw new IllegalStateException("The instance of the ServerManagerImpl is not set");
-        }
+        final String group = instance.current().getGroup();
+        NatsClient.listen(instance.currentId());
+        NatsClient.listen(EVERYONE_IDENTIFIER);
+        NatsClient.listen(group);
 
-        return instance;
+        NatsClient.dispatch(EVERYONE_IDENTIFIER)
+                .topic(ServerHeartbeatIncomingMessageListener.TOPIC)
+                .body(ServerHeartbeatBody.newBuilder()
+                        .setGroup(group)
+                        .setTimestamp(System.currentTimeMillis())
+                        .setWhitelisted(instance.current().isWhitelisted())
+                        .setPlayersCount(-1)
+                        .setShouldReply(true)
+                )
+                .publish();
     }
 
     protected final @NonNull Map<String, ServerInfo> entries = new ConcurrentHashMap<>();
@@ -104,20 +115,39 @@ public abstract class AbstractServerManager implements ServerManager {
         // TODO: If the players count is -1 it means the server should send a heartbeat to the nats server
     }
 
-    public void onHeartbeat(
-            final @NonNull String id,
-            final @NonNull String group,
-            final boolean whitelisted,
-            final long timestamp
+    public boolean onHeartbeat(
+            final @NonNull ServerHeartbeatBody msg,
+            final @NonNull String id
     ) {
         if (this.current == null) {
             throw new IllegalStateException("Could not listen a heartbeat without an active server");
         }
 
-        if (this.current.getName().equals(id)) return;
+        if (this.current.getName().equals(id)) return false;
+
+        final String group = msg.getGroup();
+        if (group.isBlank()) {
+            throw new IllegalStateException("Could not find the group of the server");
+        }
 
         final ServerInfoImpl serverInfo = (ServerInfoImpl) this.entries.computeIfAbsent(id, k -> new ServerInfoImpl(k, group));
-        serverInfo.setWhitelisted(whitelisted);
-        serverInfo.setLastHeartbeat(timestamp);
+        serverInfo.setPlayersCount(Math.max(0, msg.getPlayersCount()));
+        serverInfo.setWhitelisted(msg.getWhitelisted());
+        serverInfo.setLastHeartbeat(msg.getTimestamp());
+
+        if (!msg.getShouldReply()) return false;
+
+        NatsClient.dispatch(id)
+                .topic(ServerHeartbeatIncomingMessageListener.TOPIC)
+                .body(ServerHeartbeatBody.newBuilder()
+                        .setGroup(this.current.getGroup())
+                        .setTimestamp(System.currentTimeMillis())
+                        .setWhitelisted(this.current.isWhitelisted())
+                        .setPlayersCount(this.current.getPlayersCount())
+                        .setShouldReply(false)
+                )
+                .publish();
+
+        return true;
     }
 }

@@ -77,11 +77,11 @@ public final class MessageDispatcher {
 
     public void publish() {
         if (this.topic == null) {
-            throw new IllegalStateException("Could not find the topic of the message");
+            throw new IllegalStateException("Could not find the topic header of the message");
         }
 
         if (this.body == null) {
-            throw new IllegalStateException("Could not find the body of the message");
+            throw new IllegalStateException("Could not find the body of the message to publish");
         }
 
         this.connection.publish(

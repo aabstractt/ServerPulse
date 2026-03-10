@@ -2,6 +2,7 @@ package it.bitrule.serverpulse.strategy;
 
 import it.bitrule.serverpulse.component.ServerInfoImpl;
 import it.bitrule.serverpulse.listener.ServerWhitelistStateIncomingMessageListener;
+import it.bitrule.serverpulse.manager.AbstractServerManager;
 import it.bitrule.serverpulse.manager.ServerManager;
 import it.bitrule.serverpulse.nats.NatsClient;
 import it.bitrule.serverpulse.proto.ServerWhitelistStateBody;
@@ -15,7 +16,7 @@ public final class WhitelistStrategy {
         final ServerInfoImpl currentServerInfo = (ServerInfoImpl) ServerManager.getInstance().current();
         currentServerInfo.setWhitelisted(state);
 
-        NatsClient.dispatch(ServerWhitelistStateIncomingMessageListener.TOPIC)
+        NatsClient.dispatch(AbstractServerManager.EVERYONE_IDENTIFIER)
                 .body(ServerWhitelistStateBody.newBuilder()
                         .setWhitelisted(state)
                         .setHeartbeat(System.currentTimeMillis())

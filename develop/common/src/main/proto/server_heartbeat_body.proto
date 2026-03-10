@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "it.bitrule.serverpulse.proto";
+option java_outer_classname = "ServerHeartbeatProto";
+
+message ServerHeartbeatBody {
+    string group = 1;
+    int64 timestamp = 2;
+    bool whitelisted = 3;
+    int32 playersCount = 4;
+    bool shouldReply = 5;
+}

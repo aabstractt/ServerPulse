@@ -12,31 +12,37 @@ import java.util.Collection;
  * that becomes online. if that server becomes offline,
  * we will change to the last server that became online.
  */
-public interface ServerManager {
+public abstract class ServerManager {
+
+    protected static @Nullable ServerManager instance = null;
 
     /**
      * @return the current server
      */
-    @NonNull ServerInfo current();
+    public abstract @NonNull ServerInfo current();
 
     /**
      * @return the id of the current server
      */
-    @NonNull String currentId();
+    public abstract @NonNull String currentId();
 
     /**
      * Finds the server associated with the given id
      * @param id the id of the server
      * @return the server associated with the given id
      */
-    @Nullable ServerInfo findById(final @NonNull String id);
+    public abstract @Nullable ServerInfo findById(final @NonNull String id);
 
     /**
      * @return The servers subscribed to the server pulse subject
      */
-    @NonNull Collection<ServerInfo> values();
+    public abstract @NonNull Collection<ServerInfo> values();
 
-    static @NonNull ServerManager getInstance() {
-        return null;
+    public static @NonNull ServerManager getInstance() {
+        if (instance == null) {
+            throw new IllegalStateException("The instance of the ServerManagerImpl is not set");
+        }
+
+        return instance;
     }
 }

@@ -1,8 +1,6 @@
 package it.bitrule.serverpulse.paper;
 
-import io.nats.client.Nats;
 import it.bitrule.serverpulse.manager.AbstractServerManager;
-import it.bitrule.serverpulse.manager.ServerManager;
 import it.bitrule.serverpulse.nats.NatsClient;
 import it.bitrule.serverpulse.paper.listener.PlayerJoinListener;
 import it.bitrule.serverpulse.paper.listener.PlayerConnectionCloseListener;
@@ -10,8 +8,6 @@ import it.bitrule.serverpulse.paper.listener.WhitelistToggleListener;
 import it.bitrule.serverpulse.paper.manager.PaperServerManager;
 import it.bitrule.serverpulse.strategy.PlayersCountStrategy;
 import org.bukkit.Bukkit;
-import org.bukkit.World;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -32,15 +28,19 @@ public final class ServerPulse extends JavaPlugin {
                 () -> Bukkit.getOnlinePlayers().size()
         );
 
-        AbstractServerManager.setInstance(
-                new PaperServerManager(this)
-        );
+        final PaperServerManager paperServerManager = new PaperServerManager(this);
+        NatsClient.connect(natsAddress, paperServerManager.currentId());
 
-        NatsClient.connect(natsAddress, ServerManager.getInstance().currentId());
+        AbstractServerManager.setInstance(paperServerManager);
 
         final PluginManager pluginManager = this.getServer().getPluginManager();
         pluginManager.registerEvents(new WhitelistToggleListener(), this);
         pluginManager.registerEvents(new PlayerJoinListener(), this);
         pluginManager.registerEvents(new PlayerConnectionCloseListener(), this);
+    }
+
+    @Override
+    public void onDisable() {
+        NatsClient.shutdown();
     }
 }

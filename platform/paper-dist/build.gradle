@@ -13,7 +13,7 @@ dependencies {
 }
 
 shadowJar {
-    archiveFileName = "${this.parent.name}-v${this.name}#${this.version}.jar"
+    archiveFileName = "${this.parent.parent.name}-v${this.name}#${this.version}.jar"
 }
 
 tasks {
@@ -29,6 +29,7 @@ bukkitPluginYaml {
     authors = ["bitrule"]
     description = "${findProperty("plugin-description")}"
     name = "${findProperty("plugin-name")}"
+    foliaSupported = true
 }
 
 protobuf {

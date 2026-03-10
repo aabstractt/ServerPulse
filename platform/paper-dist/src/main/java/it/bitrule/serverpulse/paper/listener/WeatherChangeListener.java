@@ -14,6 +14,6 @@ public final class WeatherChangeListener implements Listener {
 
     @EventHandler
     public void onWeatherChangeEvent(final @NonNull WeatherChangeEvent ev) {
-        this.weatherChangeStrategy.execute();
+        this.weatherChangeStrategy.execute(null);
     }
 }
