@@ -1,0 +1,31 @@
+plugins {
+    id "io.papermc.paperweight.userdev" version "2.0.0-beta.19"
+    id "java-library"
+    alias libs.plugins.paper.plugin.yaml
+    alias libs.plugins.shadow
+}
+
+dependencies {
+    paperweight.paperDevBundle("1.20.4-R0.1-SNAPSHOT")
+
+    api project(":develop:common")
+}
+
+shadowJar {
+    archiveFileName = "${this.parent.name}-v${this.name}#${this.version}.jar"
+}
+
+tasks {
+    build {
+        dependsOn shadowJar
+    }
+}
+
+bukkitPluginYaml {
+    main = "it.bitrule.serverpulse.paper.ServerPulse"
+    apiVersion = "1.20"
+    version = "${project.version}"
+    authors = ["bitrule"]
+    description = "${findProperty("plugin-description")}"
+    name = "${findProperty("plugin-name")}"
+}
