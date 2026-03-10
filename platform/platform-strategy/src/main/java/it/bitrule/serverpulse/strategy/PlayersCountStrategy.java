@@ -13,6 +13,11 @@ public final class PlayersCountStrategy {
 
     @Getter private final static @NonNull PlayersCountStrategy instance = new PlayersCountStrategy();
 
+    /**
+     * This supplier will help to do less code when we call the {@link #execute()} method
+     * so now we can just call {@link #execute()} without worrying about the count value
+     * because we will get it from the supplier.
+     */
     @Setter private @Nullable Supplier<Integer> countSupplier = null;
 
     public void execute() {
