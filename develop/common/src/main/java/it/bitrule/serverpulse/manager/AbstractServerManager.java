@@ -2,6 +2,9 @@ package it.bitrule.serverpulse.manager;
 
 import it.bitrule.serverpulse.component.ServerInfo;
 import it.bitrule.serverpulse.component.ServerInfoImpl;
+import it.bitrule.serverpulse.listener.ServerTickIncomingMessageListener;
+import it.bitrule.serverpulse.listener.ServerWhitelistStateIncomingMessageListener;
+import it.bitrule.serverpulse.nats.NatsClient;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -14,7 +17,14 @@ public abstract class AbstractServerManager implements ServerManager {
     private static @Nullable AbstractServerManager instance = null;
 
     public static void setInstance(final @NonNull AbstractServerManager instance) {
+        if (AbstractServerManager.instance != null) {
+            throw new IllegalStateException("The instance of the ServerManagerImpl is already set");
+        }
+
         AbstractServerManager.instance = instance;
+
+        NatsClient.subscribe(new ServerWhitelistStateIncomingMessageListener());
+        NatsClient.subscribe(new ServerTickIncomingMessageListener());
     }
 
     public static @NonNull ServerManager getInstance() {

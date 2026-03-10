@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "it.bitrule.serverpulse.proto";
+option java_outer_classname = "ServerTickProto";
+
+message ServerTickBody {
+    int32 previousPlayersCount = 1;
+    int32 playersCount = 2;
+    int64 lastHeartbeat = 3;
+}

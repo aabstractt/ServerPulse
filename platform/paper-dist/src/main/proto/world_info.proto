@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "it.bitrule.serverpulse.paper.proto";
+option java_outer_classname = "WorldInfoProto";
+
+message WorldInfo {
+    /**
+     * The name of the world
+     */
+    string name = 1;
+    /**
+     * The relative time of the this world
+     */
+    int64 time = 2;
+    /**
+     * The weather duration of the this world
+     * in ticks. When the duration is over, the associated server
+     * needs to update their weather duration again. So the server
+     * needs to send a grpc request and the server will update the
+     * weather duration of the world at their memory and emit a
+     * message to the nats subject so all subscribed servers will
+     * update their weather duration.
+     */
+    int32 weatherDuration = 3;
+    /**
+     * The thunder duration of the this world
+     * in ticks. When the duration is over, the associated server
+     * needs to update their thunder duration again. So the server
+     * needs to send a grpc request and the server will update the
+     * thunder duration of the world at their memory and emit a
+     * message to the nats subject so all subscribed servers will
+     * update their thunder duration.
+     */
+    int32 thunderDuration = 4;
+    /**
+     * The clear weather duration of the this world
+     * in ticks. The clear weather ticks determine whether or not the world will be
+     * allowed to rain or storm. If clear weather ticks are &gt; 0, the world will
+     * not naturally do either until the duration has elapsed.
+     */
+    int32 clearWeatherDuration = 5;
+}

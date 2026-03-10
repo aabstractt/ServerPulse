@@ -1,0 +1,8 @@
+plugins {
+    id 'org.kordamp.gradle.jandex' version '2.3.0'
+}
+
+dependencies {
+    api 'com.google.protobuf:protobuf-java:3.25.3'
+    api 'io.nats:jnats:2.25.1'
+}

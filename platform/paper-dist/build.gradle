@@ -1,5 +1,6 @@
 plugins {
     id "io.papermc.paperweight.userdev" version "2.0.0-beta.19"
+    id 'com.google.protobuf' version '0.9.4'
     id "java-library"
     alias libs.plugins.paper.plugin.yaml
     alias libs.plugins.shadow
@@ -28,4 +29,24 @@ bukkitPluginYaml {
     authors = ["bitrule"]
     description = "${findProperty("plugin-description")}"
     name = "${findProperty("plugin-name")}"
+}
+
+protobuf {
+    protoc {
+        artifact = "com.google.protobuf:protoc:3.25.3"
+    }
+
+    generateProtoTasks {
+        all().configureEach {
+            plugins {}
+        }
+    }
+}
+
+sourceSets {
+    main {
+        proto {
+            srcDir "src/main/proto"
+        }
+    }
 }

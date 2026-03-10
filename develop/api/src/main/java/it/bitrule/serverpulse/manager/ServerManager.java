@@ -6,6 +6,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 
+/**
+ * TODO: Implement logic for the climate changes
+ * so we will determine the climate from the first server
+ * that becomes online. if that server becomes offline,
+ * we will change to the last server that became online.
+ */
 public interface ServerManager {
 
     /**

@@ -1,7 +1,10 @@
 package it.bitrule.serverpulse.strategy;
 
 import it.bitrule.serverpulse.component.ServerInfo;
+import it.bitrule.serverpulse.listener.ServerTickIncomingMessageListener;
 import it.bitrule.serverpulse.manager.ServerManager;
+import it.bitrule.serverpulse.nats.NatsClient;
+import it.bitrule.serverpulse.proto.ServerTickBody;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.Setter;
@@ -34,5 +37,15 @@ public final class PlayersCountStrategy {
 
         // TODO: Emit the message to the nats system
         // but i need implement protobuf and my nats messaging system
+
+        NatsClient.dispatch(ServerTickIncomingMessageListener.TOPIC)
+                .body(ServerTickBody.newBuilder()
+                        .setPreviousPlayersCount(previousCount)
+                        .setPlayersCount(newCount)
+                        .setLastHeartbeat(currentServerInfo.getLastHeartbeat())
+                        .build()
+                )
+                .topic(ServerTickIncomingMessageListener.TOPIC)
+                .publish();
     }
 }
