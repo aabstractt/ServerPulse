@@ -1,2 +1,3 @@
-rootProject.name = "paper-plugins-template"
+rootProject.name = "ServerPulse"
 
+include 'paper-dist', 'common'
